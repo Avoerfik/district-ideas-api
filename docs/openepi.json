@@ -1,0 +1,90 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "District Ideas API",
+    "description": "API для сбора и голосования за идеи по улучшению района",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/ideas": {
+      "get": {
+        "summary": "Получить список идей",
+        "parameters": [
+          { "name": "category", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "required": false, "schema": { "type": "string", "enum": ["Новая", "На рассмотрении", "Одобрена", "Реализована"] } }
+        ],
+        "responses": {
+          "200": { "description": "Список идей успешно получен" }
+        }
+      },
+      "post": {
+        "summary": "Создать новую идею",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/IdeaCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Идея создана" },
+          "422": { "description": "Ошибка валидации" }
+        }
+      }
+    },
+    "/ideas/{idea_id}/vote": {
+      "post": {
+        "summary": "Проголосовать за идею",
+        "parameters": [
+          { "name": "idea_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Голос учтён" },
+          "404": { "description": "Идея не найдена" }
+        }
+      }
+    },
+    "/ideas/{idea_id}/status": {
+      "patch": {
+        "summary": "Изменить статус идеи",
+        "parameters": [
+          { "name": "idea_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["Новая", "На рассмотрении", "Одобрена", "Реализована"] }
+                },
+                "required": ["status"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Статус обновлён" },
+          "404": { "description": "Идея не найдена" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "IdeaCreate": {
+        "type": "object",
+        "required": ["title", "description", "category", "author"],
+        "properties": {
+          "title": { "type": "string", "example": "Велопарковка у метро" },
+          "description": { "type": "string", "example": "Установить дуги для парковки 10 велосипедов" },
+          "category": { "type": "string", "example": "Транспорт" },
+          "author": { "type": "string", "example": "Анна" }
+        }
+      }
+    }
+  }
+}
+
